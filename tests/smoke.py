@@ -36,6 +36,11 @@ def main():
         env = dict(os.environ, HOME=str(home), USERPROFILE=str(home))
         env.pop("HERDR_PANE_ID", None)
         env.pop("WSL_DISTRO_NAME", None)
+        # Under WSL lagom writes the terminal's files to the real Windows home. Pin it to "none"
+        # so the test stays inside the throwaway home (the kernel name still says WSL).
+        lagom_state = home / ".config/lagom/state.json"
+        lagom_state.parent.mkdir(parents=True)
+        lagom_state.write_text('{"win_home": null}\n')
         bindir = home / "fakebin"
         bindir.mkdir()
         fake = REPO / "tests/fake_herdr.py"
